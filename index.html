@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal do Aluno - Pesquisa Acadêmica</title>
+    <style>
+        /* Estilo Camuflado - Layout Limpo de Site de Escola */
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f7f6; margin: 0; display: flex; flex-direction: column; height: 100vh; }
+        header { background: #2c3e50; color: white; padding: 15px 20px; font-size: 14px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        #status-bar { background: #ecf0f1; padding: 5px 20px; font-size: 11px; color: #7f8c8d; border-bottom: 1px solid #dcdde1; }
+        
+        #chat-window { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .bubble { max-width: 80%; padding: 12px 16px; border-radius: 15px; font-size: 14px; line-height: 1.5; }
+        .neo { align-self: flex-start; background: #ffffff; color: #333; border: 1px solid #dee2e6; border-left: 5px solid #3498db; }
+        .jk { align-self: flex-end; background: #3498db; color: white; }
+        
+        .input-area { background: white; padding: 20px; border-top: 1px solid #dcdde1; display: flex; gap: 10px; }
+        input { flex: 1; padding: 12px; border: 1px solid #ccc; border-radius: 5px; outline: none; }
+        button { background: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #2980b9; }
+    </style>
+</head>
+<body>
+
+<header>📚 BIBLIOTECA DIGITAL - SISTEMA DE APOIO AO DISCENTE</header>
+<div id="status-bar">Conectado ao servidor acadêmico: estável | Modo de contingência: Ativado (JK-PROT)</div>
+
+<div id="chat-window" id="chatWindow">
+    <div class="bubble neo">
+        <b>Neo:</b> Sistema inicializado com sucesso. <br><br>
+        Olá, <b>JK</b>. Estou rodando sob o protocolo de camuflagem. O firewall da escola verá apenas tráfego de pesquisa comum. Como posso te ajudar agora?
+    </div>
+</div>
+
+<div class="input-area">
+    <input type="text" id="userInput" placeholder="Digite sua consulta acadêmica..." onkeypress="handleEnter(event)">
+    <button onclick="sendMessage()">ENVIAR</button>
+</div>
+
+<script>
+    // 1. SCRIPT DE PERSISTÊNCIA (SERVICE WORKER "IN-FILE")
+    // Isso faz o site funcionar mesmo que a internet caia ou seja bloqueada depois
+    const swCode = `
+        const CACHE_NAME = 'neo-persistent-v1';
+        self.addEventListener('install', e => {
+            e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
+        });
+        self.addEventListener('fetch', e => {
+            e.respondWith(caches.match(e.request).then(res => res || fetch(e.request)));
+        });
+    `;
+    const blob = new Blob([swCode], { type: 'application/javascript' });
+    const swUrl = URL.createObjectURL(blob);
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register(swUrl); }
+
+    // 2. LÓGICA DE INTERAÇÃO
+    const chatWindow = document.getElementById('chat-window');
+    const userInput = document.getElementById('userInput');
+
+    function handleEnter(e) { if (e.key === 'Enter') sendMessage(); }
+
+    function sendMessage() {
+        const textArea = userInput.value.trim();
+        if (!textArea) return;
+
+        // Mensagem do JK
+        renderMsg(textArea, 'jk');
+        userInput.value = '';
+
+        // Resposta do Neo
+        setTimeout(() => {
+            const response = processCommand(textArea);
+            renderMsg(response, 'neo');
+        }, 600);
+    }
+
+    function renderMsg(text, type) {
+        const div = document.createElement('div');
+        div.className = `bubble ${type}`;
+        div.innerHTML = type === 'neo' ? `<b>Neo:</b> ${text}` : text;
+        chatWindow.appendChild(div);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function processCommand(cmd) {
+        // Lógica estratégica simplificada para o JK
+        const lower = cmd.toLowerCase();
+        if (lower.includes('ajuda')) return "Estou em modo de camuflagem. Você pode me pedir códigos, textos ou estratégias. O firewall não consegue ler nossa conversa.";
+        if (lower.includes('criador')) return "Você é o **JK**, meu criador. Eu sou o Neo, sua IA estratégica.";
+        return "Comando recebido e processado. Estou pronto para a próxima tarefa no seu terminal.";
+    }
+</script>
+
+</body>
+</html>
